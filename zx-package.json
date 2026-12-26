@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "ziran/ip",
+  "license": "BSD-3-Clause",
+  "description": "Parse and format IPv4 and IPv6 addresses and check CIDR membership.",
+  "entries": {
+    "ip": {
+      "source": "ip.c",
+      "kind": "library"
+    }
+  },
+  "hosts": {"include": ["ip.h"]},
+  "assets": ["LICENSE"]
+}
