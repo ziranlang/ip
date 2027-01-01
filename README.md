@@ -48,3 +48,33 @@ implementation follows RFCs 1035, 6762, 6763, 8484, 5905, 8489, 8656, 4253,
 5321, 9051 and 1939, the SFTP v3 draft and MQTT 3.1.1 directly. It needs no
 resolver runtime, platform sockets, allocator or external client library.
 Run `cc -std=c99 tests/wire.c -o "$TMPDIR/wire-test" && "$TMPDIR/wire-test"`.
+
+## SOCKS5
+
+`ziran/ip/socks5` reads and writes the messages of a SOCKS5 connection (RFC 1928, and
+RFC 1929 for passwords), for clients and for proxies. It has no sockets: send what the
+functions return, and give the readers what has arrived.
+
+```ts
+import { greeting, message, readMessage } from "ziran/ip/socks5";
+
+greeting([0]); // 5 1 0: no password
+message(1, "example.com", 443); // Connect. 2 is bind and 3 is UDP.
+readMessage(received); // { code: 0, host: "192.0.2.1", port: 4711, size: 10 }
+```
+
+- `readMessage` and `readGreeting` return null until a message is complete, and throw if
+  it is malformed. After `size` bytes the data of the connection begins.
+- A request and a reply have the same form. `code` is the command in the first and the
+  result in the second, where 0 is success.
+- `login(name, password)` is for the server that chose method 2.
+- `datagram(host, port, contents)` and `readDatagram(bytes)` are for UDP. The contents
+  begin at `start`. Datagrams in parts are refused.
+- Hosts are IP addresses or visible ASCII names of up to 255 characters.
+
+In C, `socks5.h` does the same without allocating. Its readers tell how many bytes to
+read next, so that a proxy never takes data that belongs to the connection.
+`dns-reply.h` reads the question of a DNS query and writes a reply with one address, for
+programs that answer a few names themselves.
+
+Test both with `cc -std=c99 -I. tests/socks5.c -o "$TMPDIR/socks5" && "$TMPDIR/socks5"`.
